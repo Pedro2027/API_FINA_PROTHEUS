@@ -1,4 +1,4 @@
-import type { FormEvent, ReactNode } from "react";
+import { useId, type FormEvent, type ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -52,6 +52,8 @@ export function FiltrosForm({
   onSubmit,
   children,
 }: Props) {
+  const id = useId();
+
   function alterar<C extends keyof CamposFiltro>(
     campo: C,
     valor: CamposFiltro[C],
@@ -61,7 +63,7 @@ export function FiltrosForm({
 
   const erroPeriodo = {
     "aria-invalid": Boolean(erro),
-    "aria-describedby": erro ? "erro-periodo" : undefined,
+    "aria-describedby": erro ? `${id}-erro-periodo` : undefined,
   };
 
   return (
@@ -70,11 +72,11 @@ export function FiltrosForm({
       onSubmit={onSubmit}
       className="flex flex-col gap-4 rounded-xl border p-4"
     >
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="vencimento-de">Vencimento de *</Label>
+          <Label htmlFor={`${id}-vencimento-de`}>Vencimento de *</Label>
           <Input
-            id="vencimento-de"
+            id={`${id}-vencimento-de`}
             type="date"
             required
             value={campos.de}
@@ -83,9 +85,9 @@ export function FiltrosForm({
           />
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="vencimento-ate">Vencimento até *</Label>
+          <Label htmlFor={`${id}-vencimento-ate`}>Vencimento até *</Label>
           <Input
-            id="vencimento-ate"
+            id={`${id}-vencimento-ate`}
             type="date"
             required
             value={campos.ate}
@@ -94,22 +96,22 @@ export function FiltrosForm({
           />
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="filial">Filial</Label>
+          <Label htmlFor={`${id}-filial`}>Filial</Label>
           <Input
-            id="filial"
+            id={`${id}-filial`}
             placeholder="Todas (ex.: 01)"
             value={campos.filial}
             onChange={(e) => alterar("filial", e.target.value)}
           />
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="status">Status</Label>
+          <Label htmlFor={`${id}-status`}>Status</Label>
           <Select
             items={OPCOES_STATUS}
             value={campos.status}
             onValueChange={(valor) => alterar("status", valor ?? "todos")}
           >
-            <SelectTrigger id="status" className="w-full">
+            <SelectTrigger id={`${id}-status`} className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -122,9 +124,9 @@ export function FiltrosForm({
           </Select>
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="parte">{rotuloParte}</Label>
+          <Label htmlFor={`${id}-parte`}>{rotuloParte}</Label>
           <Input
-            id="parte"
+            id={`${id}-parte`}
             placeholder="Código ou nome"
             value={campos.parte}
             onChange={(e) => alterar("parte", e.target.value)}
@@ -133,7 +135,7 @@ export function FiltrosForm({
       </div>
 
       {erro && (
-        <p id="erro-periodo" role="alert" className="text-sm text-destructive">
+        <p id={`${id}-erro-periodo`} role="alert" className="text-sm text-destructive">
           {erro}
         </p>
       )}

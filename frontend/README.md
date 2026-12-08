@@ -27,7 +27,8 @@ para `.env.local`, preencha `NEXT_PUBLIC_API_URL` e reinicie o servidor.
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/app` | rotas (App Router) |
+| `src/app` | rotas (App Router); o grupo `(painel)` aplica a casca com menu |
+| `src/components/app-shell` | menu lateral |
 | `src/components/ui` | componentes do shadcn/ui |
 | `src/components/consulta-titulos` | consulta, filtros e tabela das duas telas |
 | `src/lib` | utilitários |
