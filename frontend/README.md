@@ -11,7 +11,10 @@ npm install
 npm run dev
 ```
 
-Acesse http://localhost:3000.
+Acesse http://localhost:3000/contas-pagar.
+
+Por padrão os dados são fictícios. Para consultar uma API, copie `.env.example`
+para `.env.local`, preencha `NEXT_PUBLIC_API_URL` e reinicie o servidor.
 
 | Script | Função |
 |---|---|
@@ -27,6 +30,7 @@ Acesse http://localhost:3000.
 | `src/app` | rotas (App Router) |
 | `src/components/ui` | componentes do shadcn/ui |
 | `src/lib` | utilitários |
+| `src/lib/api` | acesso aos dados (mocks ou API) |
 | `src/mocks` | dados fictícios no formato do contrato |
 | `src/types` | tipos das respostas da API |
 

@@ -40,3 +40,21 @@ export interface ContaReceber extends Titulo {
   cliente_codigo: string;
   cliente_nome: string;
 }
+
+export interface ErroResposta {
+  erro: { codigo: string; mensagem: string; detalhe: unknown };
+}
+
+/** Filtros de GET /api/v1/contas-pagar (seção 3), sem a paginação. */
+export interface FiltrosContasPagar {
+  vencimento_de: string;
+  vencimento_ate: string;
+  filial?: string;
+  status?: StatusTitulo;
+  fornecedor?: string;
+}
+
+export interface ParametrosContasPagar extends FiltrosContasPagar {
+  page?: number;
+  page_size?: number;
+}

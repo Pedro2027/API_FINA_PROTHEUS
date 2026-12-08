@@ -1,10 +1,10 @@
-import type { ContaPagar, ListaResposta } from "@/types/api";
+import type { ContaPagar } from "@/types/api";
 
 /**
  * Dados fictícios de GET /api/v1/contas-pagar.
- * O campo status foi calculado considerando 2026-12-08 como "hoje".
+ * O status não fica aqui: é calculado a partir de vencimento e saldo.
  */
-const dados: ContaPagar[] = [
+export const contasPagarMock: Omit<ContaPagar, "status">[] = [
   {
     filial: "01",
     titulo: "000123",
@@ -15,7 +15,6 @@ const dados: ContaPagar[] = [
     vencimento: "2026-12-10",
     valor: 1523.40,
     saldo: 1523.40,
-    status: "aberto",
   },
   {
     filial: "01",
@@ -27,7 +26,6 @@ const dados: ContaPagar[] = [
     vencimento: "2026-12-03",
     valor: 389.90,
     saldo: 389.90,
-    status: "vencido",
   },
   {
     filial: "01",
@@ -39,7 +37,6 @@ const dados: ContaPagar[] = [
     vencimento: "2026-11-15",
     valor: 4800.00,
     saldo: 0.00,
-    status: "pago",
   },
   {
     filial: "01",
@@ -51,7 +48,6 @@ const dados: ContaPagar[] = [
     vencimento: "2026-12-15",
     valor: 4800.00,
     saldo: 4800.00,
-    status: "aberto",
   },
   {
     filial: "02",
@@ -63,7 +59,6 @@ const dados: ContaPagar[] = [
     vencimento: "2026-12-08",
     valor: 2217.65,
     saldo: 2217.65,
-    status: "aberto",
   },
   {
     filial: "02",
@@ -75,7 +70,6 @@ const dados: ContaPagar[] = [
     vencimento: "2026-10-10",
     valor: 7350.00,
     saldo: 2350.00,
-    status: "vencido",
   },
   {
     filial: "01",
@@ -87,7 +81,6 @@ const dados: ContaPagar[] = [
     vencimento: "2026-12-20",
     valor: 990.00,
     saldo: 990.00,
-    status: "aberto",
   },
   {
     filial: "02",
@@ -99,7 +92,6 @@ const dados: ContaPagar[] = [
     vencimento: "2026-12-05",
     valor: 12480.75,
     saldo: 0.00,
-    status: "pago",
   },
   {
     filial: "02",
@@ -111,7 +103,6 @@ const dados: ContaPagar[] = [
     vencimento: "2027-01-05",
     valor: 12480.75,
     saldo: 12480.75,
-    status: "aberto",
   },
   {
     filial: "01",
@@ -123,7 +114,6 @@ const dados: ContaPagar[] = [
     vencimento: "2026-09-12",
     valor: 642.30,
     saldo: 642.30,
-    status: "vencido",
   },
   {
     filial: "01",
@@ -135,7 +125,6 @@ const dados: ContaPagar[] = [
     vencimento: "2026-12-25",
     valor: 1800.00,
     saldo: 1800.00,
-    status: "aberto",
   },
   {
     filial: "02",
@@ -147,11 +136,37 @@ const dados: ContaPagar[] = [
     vencimento: "2026-11-08",
     valor: 2104.18,
     saldo: 0.00,
-    status: "pago",
   },
+  ...gerarTitulos(60),
 ];
 
-export const contasPagarMock: ListaResposta<ContaPagar> = {
-  dados,
-  paginacao: { page: 1, page_size: 50, total: dados.length },
-};
+/** Volume extra, sempre igual a cada execução, para testar a paginação. */
+function gerarTitulos(quantidade: number): Omit<ContaPagar, "status">[] {
+  const fornecedores = [
+    ["000012", "PAPELARIA MODELO ME"],
+    ["000045", "FORNECEDOR EXEMPLO LTDA"],
+    ["000078", "TRANSPORTADORA FICTICIA SA"],
+    ["000103", "ENERGIA DEMONSTRACAO SA"],
+    ["000151", "SOFTWARE AMOSTRA LTDA"],
+  ];
+  const data = (dia: number) =>
+    new Date(Date.UTC(2026, 9, dia)).toISOString().slice(0, 10);
+
+  return Array.from({ length: quantidade }, (_, i) => {
+    const [fornecedor_codigo, fornecedor_nome] =
+      fornecedores[i % fornecedores.length];
+    const dia = 1 + ((i * 7) % 120);
+    const valor = (25000 + i * 13745) / 100;
+    return {
+      filial: i % 3 === 0 ? "02" : "01",
+      titulo: String(200 + i).padStart(6, "0"),
+      parcela: "",
+      fornecedor_codigo,
+      fornecedor_nome,
+      emissao: data(dia - 30),
+      vencimento: data(dia),
+      valor,
+      saldo: i % 4 === 0 ? 0 : valor,
+    };
+  });
+}

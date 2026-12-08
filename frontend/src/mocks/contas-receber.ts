@@ -1,10 +1,10 @@
-import type { ContaReceber, ListaResposta } from "@/types/api";
+import type { ContaReceber } from "@/types/api";
 
 /**
  * Dados fictícios de GET /api/v1/contas-receber.
- * O campo status foi calculado considerando 2026-12-08 como "hoje".
+ * O status não fica aqui: é calculado a partir de vencimento e saldo.
  */
-const dados: ContaReceber[] = [
+export const contasReceberMock: Omit<ContaReceber, "status">[] = [
   {
     filial: "01",
     titulo: "000501",
@@ -15,7 +15,6 @@ const dados: ContaReceber[] = [
     vencimento: "2026-12-10",
     valor: 8750.00,
     saldo: 8750.00,
-    status: "aberto",
   },
   {
     filial: "01",
@@ -27,7 +26,6 @@ const dados: ContaReceber[] = [
     vencimento: "2027-01-10",
     valor: 8750.00,
     saldo: 8750.00,
-    status: "aberto",
   },
   {
     filial: "01",
@@ -39,7 +37,6 @@ const dados: ContaReceber[] = [
     vencimento: "2026-11-19",
     valor: 3420.50,
     saldo: 3420.50,
-    status: "vencido",
   },
   {
     filial: "02",
@@ -51,7 +48,6 @@ const dados: ContaReceber[] = [
     vencimento: "2026-10-31",
     valor: 15600.00,
     saldo: 0.00,
-    status: "pago",
   },
   {
     filial: "02",
@@ -63,7 +59,6 @@ const dados: ContaReceber[] = [
     vencimento: "2026-10-05",
     valor: 6890.90,
     saldo: 6890.90,
-    status: "vencido",
   },
   {
     filial: "01",
@@ -75,7 +70,6 @@ const dados: ContaReceber[] = [
     vencimento: "2026-12-08",
     valor: 1275.00,
     saldo: 1275.00,
-    status: "aberto",
   },
   {
     filial: "01",
@@ -87,7 +81,6 @@ const dados: ContaReceber[] = [
     vencimento: "2026-09-02",
     valor: 4300.00,
     saldo: 1300.00,
-    status: "vencido",
   },
   {
     filial: "02",
@@ -99,7 +92,6 @@ const dados: ContaReceber[] = [
     vencimento: "2027-01-02",
     valor: 22100.00,
     saldo: 22100.00,
-    status: "aberto",
   },
   {
     filial: "01",
@@ -111,7 +103,6 @@ const dados: ContaReceber[] = [
     vencimento: "2026-12-04",
     valor: 2980.35,
     saldo: 0.00,
-    status: "pago",
   },
   {
     filial: "02",
@@ -123,7 +114,6 @@ const dados: ContaReceber[] = [
     vencimento: "2026-08-14",
     valor: 5150.00,
     saldo: 5150.00,
-    status: "vencido",
   },
   {
     filial: "01",
@@ -135,7 +125,6 @@ const dados: ContaReceber[] = [
     vencimento: "2026-12-30",
     valor: 9840.20,
     saldo: 9840.20,
-    status: "aberto",
   },
   {
     filial: "02",
@@ -147,11 +136,5 @@ const dados: ContaReceber[] = [
     vencimento: "2026-11-11",
     valor: 3300.00,
     saldo: 0.00,
-    status: "pago",
   },
 ];
-
-export const contasReceberMock: ListaResposta<ContaReceber> = {
-  dados,
-  paginacao: { page: 1, page_size: 50, total: dados.length },
-};
