@@ -10,8 +10,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatarData, formatarMoeda } from "@/lib/formatters";
-import type { StatusTitulo } from "@/types/api";
-import type { Consulta } from "./consulta-contas-pagar";
+import type { CampoParte, StatusTitulo, Titulo } from "@/types/api";
+import type { Consulta, ParteTitulo } from "./tipos";
 
 const STATUS: Record<StatusTitulo, { label: string; className: string }> = {
   aberto: { label: "Aberto", className: "bg-blue-100 text-blue-800" },
@@ -19,9 +19,29 @@ const STATUS: Record<StatusTitulo, { label: string; className: string }> = {
   pago: { label: "Pago", className: "bg-emerald-100 text-emerald-800" },
 };
 
-interface Props {
-  consulta: Consulta;
+interface Props<T extends Titulo, P extends CampoParte> {
+  consulta: Consulta<T, P>;
+  campoParte: P;
+  rotuloParte: string;
+  obterParte: (titulo: T) => ParteTitulo;
   onPagina: (page: number) => void;
+}
+
+function MensagemErro({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className: string;
+}) {
+  return (
+    <div
+      role="alert"
+      className={`rounded-xl border border-destructive/40 bg-destructive/5 px-4 text-center text-sm text-destructive ${className}`}
+    >
+      {children}
+    </div>
+  );
 }
 
 function Mensagem({ children }: { children: React.ReactNode }) {
@@ -32,7 +52,13 @@ function Mensagem({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function ResultadoContasPagar({ consulta, onPagina }: Props) {
+export function ResultadoTitulos<T extends Titulo, P extends CampoParte>({
+  consulta,
+  campoParte,
+  rotuloParte,
+  obterParte,
+  onPagina,
+}: Props<T, P>) {
   if (consulta.estado === "inicial") {
     return (
       <Mensagem>
@@ -53,14 +79,7 @@ export function ResultadoContasPagar({ consulta, onPagina }: Props) {
   }
 
   if (consulta.estado === "erro") {
-    return (
-      <div
-        role="alert"
-        className="rounded-xl border border-destructive/40 bg-destructive/5 px-4 py-12 text-center text-sm text-destructive"
-      >
-        {consulta.mensagem}
-      </div>
-    );
+    return <MensagemErro className="py-12">{consulta.mensagem}</MensagemErro>;
   }
 
   const { dados, paginacao } = consulta.resposta;
@@ -69,7 +88,8 @@ export function ResultadoContasPagar({ consulta, onPagina }: Props) {
     return <Mensagem>Nenhum título encontrado para esses filtros.</Mensagem>;
   }
 
-  const { filtros } = consulta;
+  const { filtros, paginando, erroPagina } = consulta;
+  const parteFiltrada = filtros[campoParte];
   const paginas = Math.ceil(paginacao.total / paginacao.page_size);
 
   return (
@@ -80,17 +100,27 @@ export function ResultadoContasPagar({ consulta, onPagina }: Props) {
         {formatarData(filtros.vencimento_ate)}
         {filtros.filial && ` · filial ${filtros.filial}`}
         {filtros.status && ` · ${STATUS[filtros.status].label.toLowerCase()}`}
-        {filtros.fornecedor && ` · fornecedor "${filtros.fornecedor}"`}
+        {parteFiltrada &&
+          ` · ${rotuloParte.toLowerCase()} "${parteFiltrada}"`}
       </p>
 
-      <div className="rounded-xl border">
+      {erroPagina && (
+        <MensagemErro className="py-3">
+          {erroPagina} A tabela continua mostrando a página {paginacao.page}.
+        </MensagemErro>
+      )}
+
+      <div
+        aria-busy={paginando}
+        className={`rounded-xl border transition-opacity ${paginando ? "opacity-50" : ""}`}
+      >
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Filial</TableHead>
               <TableHead>Título</TableHead>
               <TableHead>Parcela</TableHead>
-              <TableHead>Fornecedor</TableHead>
+              <TableHead>{rotuloParte}</TableHead>
               <TableHead>Emissão</TableHead>
               <TableHead>Vencimento</TableHead>
               <TableHead className="text-right">Valor</TableHead>
@@ -99,18 +129,18 @@ export function ResultadoContasPagar({ consulta, onPagina }: Props) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {dados.map((conta) => (
+            {dados.map((conta) => {
+              const parte = obterParte(conta);
+              return (
               <TableRow
-                key={`${conta.filial}-${conta.titulo}-${conta.parcela}-${conta.fornecedor_codigo}`}
+                key={`${conta.filial}-${conta.titulo}-${conta.parcela}-${parte.codigo}`}
               >
                 <TableCell>{conta.filial}</TableCell>
                 <TableCell>{conta.titulo}</TableCell>
                 <TableCell>{conta.parcela || "-"}</TableCell>
                 <TableCell>
-                  <span className="text-muted-foreground">
-                    {conta.fornecedor_codigo}
-                  </span>{" "}
-                  {conta.fornecedor_nome}
+                  <span className="text-muted-foreground">{parte.codigo}</span>{" "}
+                  {parte.nome}
                 </TableCell>
                 <TableCell>{formatarData(conta.emissao)}</TableCell>
                 <TableCell>{formatarData(conta.vencimento)}</TableCell>
@@ -126,7 +156,8 @@ export function ResultadoContasPagar({ consulta, onPagina }: Props) {
                   </Badge>
                 </TableCell>
               </TableRow>
-            ))}
+              );
+            })}
           </TableBody>
         </Table>
       </div>
@@ -135,13 +166,19 @@ export function ResultadoContasPagar({ consulta, onPagina }: Props) {
         aria-label="Paginação"
         className="flex items-center justify-end gap-3 text-sm"
       >
+        {paginando && (
+          <span role="status" className="flex items-center gap-2">
+            <Loader2Icon className="size-4 animate-spin" aria-hidden />
+            Carregando página...
+          </span>
+        )}
         <span className="text-muted-foreground">
           Página {paginacao.page} de {paginas}
         </span>
         <Button
           variant="outline"
           size="sm"
-          disabled={paginacao.page <= 1}
+          disabled={paginando || paginacao.page <= 1}
           onClick={() => onPagina(paginacao.page - 1)}
         >
           Anterior
@@ -149,7 +186,7 @@ export function ResultadoContasPagar({ consulta, onPagina }: Props) {
         <Button
           variant="outline"
           size="sm"
-          disabled={paginacao.page >= paginas}
+          disabled={paginando || paginacao.page >= paginas}
           onClick={() => onPagina(paginacao.page + 1)}
         >
           Próxima

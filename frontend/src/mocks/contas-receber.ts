@@ -1,3 +1,4 @@
+import { gerarTitulos } from "./gerar-titulos";
 import type { ContaReceber } from "@/types/api";
 
 /**
@@ -137,4 +138,15 @@ export const contasReceberMock: Omit<ContaReceber, "status">[] = [
     valor: 3300.00,
     saldo: 0.00,
   },
+  ...gerarTitulos(60, 600, [
+    ["000010", "CLIENTE EXEMPLO COMERCIO LTDA"],
+    ["000022", "MERCADO MODELO LTDA"],
+    ["000031", "CONSTRUTORA FICTICIA SA"],
+    ["000047", "DISTRIBUIDORA AMOSTRA LTDA"],
+    ["000064", "CLINICA TESTE LTDA"],
+  ]).map(({ codigo, nome, ...titulo }) => ({
+    ...titulo,
+    cliente_codigo: codigo,
+    cliente_nome: nome,
+  })),
 ];

@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Acesse http://localhost:3000/contas-pagar.
+Telas: http://localhost:3000/contas-pagar e http://localhost:3000/contas-receber.
 
 Por padrão os dados são fictícios. Para consultar uma API, copie `.env.example`
 para `.env.local`, preencha `NEXT_PUBLIC_API_URL` e reinicie o servidor.
@@ -29,6 +29,7 @@ para `.env.local`, preencha `NEXT_PUBLIC_API_URL` e reinicie o servidor.
 |---|---|
 | `src/app` | rotas (App Router) |
 | `src/components/ui` | componentes do shadcn/ui |
+| `src/components/consulta-titulos` | consulta, filtros e tabela das duas telas |
 | `src/lib` | utilitários |
 | `src/lib/api` | acesso aos dados (mocks ou API) |
 | `src/mocks` | dados fictícios no formato do contrato |

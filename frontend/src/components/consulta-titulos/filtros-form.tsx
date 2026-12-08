@@ -15,7 +15,8 @@ export interface CamposFiltro {
   ate: string;
   filial: string;
   status: StatusTitulo | "todos";
-  fornecedor: string;
+  /** Fornecedor ou cliente, conforme a tela. */
+  parte: string;
 }
 
 export const FILTROS_VAZIOS: CamposFiltro = {
@@ -23,7 +24,7 @@ export const FILTROS_VAZIOS: CamposFiltro = {
   ate: "",
   filial: "",
   status: "todos",
-  fornecedor: "",
+  parte: "",
 };
 
 const OPCOES_STATUS: { value: CamposFiltro["status"]; label: string }[] = [
@@ -36,6 +37,7 @@ const OPCOES_STATUS: { value: CamposFiltro["status"]; label: string }[] = [
 interface Props {
   campos: CamposFiltro;
   erro: string | null;
+  rotuloParte: string;
   onChange: (campos: CamposFiltro) => void;
   onSubmit: (evento: FormEvent<HTMLFormElement>) => void;
   /** Botões de ação do formulário. */
@@ -45,6 +47,7 @@ interface Props {
 export function FiltrosForm({
   campos,
   erro,
+  rotuloParte,
   onChange,
   onSubmit,
   children,
@@ -119,12 +122,12 @@ export function FiltrosForm({
           </Select>
         </div>
         <div className="flex flex-col gap-2">
-          <Label htmlFor="fornecedor">Fornecedor</Label>
+          <Label htmlFor="parte">{rotuloParte}</Label>
           <Input
-            id="fornecedor"
+            id="parte"
             placeholder="Código ou nome"
-            value={campos.fornecedor}
-            onChange={(e) => alterar("fornecedor", e.target.value)}
+            value={campos.parte}
+            onChange={(e) => alterar("parte", e.target.value)}
           />
         </div>
       </div>

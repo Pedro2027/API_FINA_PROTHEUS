@@ -1,8 +1,10 @@
-import type { FiltrosContasPagar } from "@/types/api";
+import type { FiltrosTitulos } from "@/types/api";
+
+export type TipoRelatorio = "contas_pagar" | "contas_receber";
 
 export interface PedidoRelatorio {
-  tipo: "contas_pagar";
-  filtros: FiltrosContasPagar;
+  tipo: TipoRelatorio;
+  filtros: FiltrosTitulos;
 }
 
 /**

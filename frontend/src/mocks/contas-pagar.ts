@@ -1,3 +1,4 @@
+import { gerarTitulos } from "./gerar-titulos";
 import type { ContaPagar } from "@/types/api";
 
 /**
@@ -137,36 +138,15 @@ export const contasPagarMock: Omit<ContaPagar, "status">[] = [
     valor: 2104.18,
     saldo: 0.00,
   },
-  ...gerarTitulos(60),
-];
-
-/** Volume extra, sempre igual a cada execução, para testar a paginação. */
-function gerarTitulos(quantidade: number): Omit<ContaPagar, "status">[] {
-  const fornecedores = [
+  ...gerarTitulos(60, 200, [
     ["000012", "PAPELARIA MODELO ME"],
     ["000045", "FORNECEDOR EXEMPLO LTDA"],
     ["000078", "TRANSPORTADORA FICTICIA SA"],
     ["000103", "ENERGIA DEMONSTRACAO SA"],
     ["000151", "SOFTWARE AMOSTRA LTDA"],
-  ];
-  const data = (dia: number) =>
-    new Date(Date.UTC(2026, 9, dia)).toISOString().slice(0, 10);
-
-  return Array.from({ length: quantidade }, (_, i) => {
-    const [fornecedor_codigo, fornecedor_nome] =
-      fornecedores[i % fornecedores.length];
-    const dia = 1 + ((i * 7) % 120);
-    const valor = (25000 + i * 13745) / 100;
-    return {
-      filial: i % 3 === 0 ? "02" : "01",
-      titulo: String(200 + i).padStart(6, "0"),
-      parcela: "",
-      fornecedor_codigo,
-      fornecedor_nome,
-      emissao: data(dia - 30),
-      vencimento: data(dia),
-      valor,
-      saldo: i % 4 === 0 ? 0 : valor,
-    };
-  });
-}
+  ]).map(({ codigo, nome, ...titulo }) => ({
+    ...titulo,
+    fornecedor_codigo: codigo,
+    fornecedor_nome: nome,
+  })),
+];

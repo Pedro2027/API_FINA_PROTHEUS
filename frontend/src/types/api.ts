@@ -16,7 +16,7 @@ export interface ListaResposta<T> {
   paginacao: Paginacao;
 }
 
-interface Titulo {
+export interface Titulo {
   filial: string;
   titulo: string;
   parcela: string;
@@ -45,16 +45,19 @@ export interface ErroResposta {
   erro: { codigo: string; mensagem: string; detalhe: unknown };
 }
 
-/** Filtros de GET /api/v1/contas-pagar (seção 3), sem a paginação. */
-export interface FiltrosContasPagar {
+/** Campo que filtra a outra parte do título: muda entre pagar e receber. */
+export type CampoParte = "fornecedor" | "cliente";
+
+/** Filtros das seções 3 e 4, sem a paginação. */
+export type FiltrosTitulos<P extends CampoParte = CampoParte> = {
   vencimento_de: string;
   vencimento_ate: string;
   filial?: string;
   status?: StatusTitulo;
-  fornecedor?: string;
-}
+} & { [campo in P]?: string };
 
-export interface ParametrosContasPagar extends FiltrosContasPagar {
-  page?: number;
-  page_size?: number;
-}
+export type ParametrosTitulos<P extends CampoParte = CampoParte> =
+  FiltrosTitulos<P> & {
+    page?: number;
+    page_size?: number;
+  };
