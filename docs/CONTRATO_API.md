@@ -1,8 +1,6 @@
-# Contrato da API — ERP Copilot (rascunho v0.2)
+# Contrato da API
 
-Status: rascunho para validação. Itens marcados com **[DECIDIR]** dependem de conversa entre os dois sócios.
-
-Base: o que já existe neste repositório (`/contas-pagar`, `/contas-receber`), evoluído para um formato estável que o frontend e a IA possam consumir.
+Pedro, montei esse rascunho em cima do que você já fez (`/contas-pagar` e `/contas-receber`) pra eu conseguir começar o frontend sem ficar esperando o backend. Onde estiver **[confirmar]**, é coisa que só você sabe, tipo o nome dos campos na sua base do Protheus. Muda o que achar que tá errado.
 
 ---
 
@@ -79,7 +77,7 @@ Resposta `200`:
 }
 ```
 
-Campos de origem (padrão Protheus, **[DECIDIR]** confirmar): `E2_FILIAL`, `E2_NUM`, `E2_PARCELA`, `E2_FORNECE`, `E2_NOMFOR`, `E2_EMISSAO`, `E2_VENCREA`, `E2_VALOR`, `E2_SALDO`.
+Campos de origem (usei o padrão do Protheus, **[confirmar]** se bate com a sua base): `E2_FILIAL`, `E2_NUM`, `E2_PARCELA`, `E2_FORNECE`, `E2_NOMFOR`, `E2_EMISSAO`, `E2_VENCREA`, `E2_VALOR`, `E2_SALDO`.
 
 ---
 
@@ -88,7 +86,7 @@ Campos de origem (padrão Protheus, **[DECIDIR]** confirmar): `E2_FILIAL`, `E2_N
 ### `GET /api/v1/contas-receber`
 Mesmos parâmetros e formato de contas a pagar, trocando `fornecedor` por `cliente`.
 
-Campos de origem **[DECIDIR]**: `E1_FILIAL`, `E1_NUM`, `E1_PARCELA`, `E1_CLIENTE`, `E1_NOMCLI`, `E1_EMISSAO`, `E1_VENCREA`, `E1_VALOR`, `E1_SALDO`.
+Campos de origem (mesma coisa, **[confirmar]**): `E1_FILIAL`, `E1_NUM`, `E1_PARCELA`, `E1_CLIENTE`, `E1_NOMCLI`, `E1_EMISSAO`, `E1_VENCREA`, `E1_VALOR`, `E1_SALDO`.
 
 ### Regra de `status` (vale para pagar e receber)
 - `pago`: saldo = 0
@@ -153,15 +151,15 @@ Complementares: `GET /api/v1/conversas` (histórico) e `GET /api/v1/arquivos/{id
 
 ---
 
-## 8. Pontos em aberto
+## 8. O que eu preciso que você me diga
 
-1. Os nomes dos campos acima batem com o que a base do Protheus devolve?
-2. Fonte de dados: continuar lendo direto do SQL Server ou usar REST do Protheus? (hoje: SQL direto)
-3. Código de empresa e prefixo das tabelas (hoje fixo em `990`): vem da configuração do cliente.
-4. Onde ficam usuários, empresas e permissões: PostgreSQL da plataforma (proposta) ou o ERP?
-5. Quem implementa `auth`, `chat` e `resumo`.
-6. Versão do contrato: congelar a `v1` antes de começar o frontend, para não quebrar as telas.
+1. Os nomes dos campos acima batem com o que a sua base devolve?
+2. Você quer continuar lendo direto do SQL Server ou usar o REST do Protheus? Hoje tá direto no SQL.
+3. O código da empresa (hoje fixo em `990`) a gente tira do código e passa pra configuração do cliente?
+4. Usuários, empresas e permissões: eu proponho guardar no PostgreSQL da plataforma, não no ERP. Faz sentido pra você?
+5. Divisão: sugiro você ficar com as consultas SQL e a planilha, e eu pegar login, chat e IA. O que acha?
+6. Vamos fechar a v1 desse contrato antes de eu começar as telas, pra não quebrar nada depois.
 
-## 9. Requisitos de segurança já previstos neste contrato
+## 9. Segurança
 
-Autenticação por token, isolamento por empresa e filial, controle de acesso por rota, rate limit, erros sem detalhe interno, auditoria das consultas da IA e transparência sobre uso de IA. Ficam para a fase de produção: HTTPS, política de privacidade, backup, retenção e contratos de tratamento de dados.
+Já deixei no contrato: login com token, cada empresa vê só os próprios dados, permissão por rota, limite de requisições, erro sem detalhe interno e registro das perguntas feitas à IA. Fica pra depois, quando for pra produção: HTTPS, política de privacidade, backup e retenção de dados.
