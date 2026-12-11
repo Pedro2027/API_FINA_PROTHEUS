@@ -25,6 +25,7 @@ const ITENS = [
     rotulo: "Contas a receber",
     Icone: ArrowDownCircleIcon,
   },
+  { href: "/chat", rotulo: "Chat com IA", Icone: MessageSquareIcon },
 ];
 
 export function MenuLateral() {
@@ -62,16 +63,6 @@ export function MenuLateral() {
                     </SidebarMenuItem>
                   );
                 })}
-                <SidebarMenuItem>
-                  {/* aria-disabled mantém o item alcançável pelo teclado. */}
-                  <SidebarMenuButton type="button" aria-disabled="true">
-                    <MessageSquareIcon aria-hidden />
-                    <span className="flex-1">Chat com IA</span>
-                    <span className="shrink-0 rounded-full border px-2 text-xs">
-                      em breve
-                    </span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
