@@ -14,7 +14,19 @@ npm run dev
 Telas: http://localhost:3000/contas-pagar e http://localhost:3000/contas-receber.
 
 Por padrão os dados são fictícios. Para consultar uma API, copie `.env.example`
-para `.env.local`, preencha `NEXT_PUBLIC_API_URL` e reinicie o servidor.
+para `.env.local`, ajuste as variáveis e reinicie o servidor.
+
+| Variável | Onde vale | Função |
+|---|---|---|
+| `NEXT_PUBLIC_USAR_MOCKS` | navegador | `true` (padrão) usa `src/mocks`; `false` consulta a API |
+| `API_URL` | só no servidor | origem da API, sem `/api/v1` |
+
+O navegador não chama a API direto: ele chama `/api/<rota>` no próprio Next,
+que repassa para `${API_URL}/api/v1/<rota>` (`src/app/api`). Só as rotas do
+contrato são repassadas.
+
+`NEXT_PUBLIC_USAR_MOCKS` é gravada no build: para mudar em produção, gere o
+build de novo.
 
 | Script | Função |
 |---|---|

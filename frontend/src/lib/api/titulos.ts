@@ -1,8 +1,7 @@
-import { ApiError } from "@/lib/api/erro";
+import { chamarApi, usarMocks } from "@/lib/api/http";
 import { calcularStatus, hojeISO } from "@/lib/status";
 import type {
   CampoParte,
-  ErroResposta,
   ListaResposta,
   ParametrosTitulos,
   Titulo,
@@ -11,9 +10,6 @@ import type {
 const PAGE_SIZE_PADRAO = 50;
 const PAGE_SIZE_MAXIMO = 200;
 const ATRASO_MOCK_MS = 600;
-
-// Sem NEXT_PUBLIC_API_URL, os dados vêm dos mocks.
-const URL_BASE = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
 
 interface Fonte<T extends Titulo, P extends CampoParte> {
   /** Rota abaixo de /api/v1. */
@@ -28,14 +24,13 @@ export function listarTitulos<T extends Titulo, P extends CampoParte>(
   fonte: Fonte<T, P>,
   parametros: ParametrosTitulos<P>,
 ): Promise<ListaResposta<T>> {
-  return URL_BASE
-    ? buscarNaApi<T>(`${URL_BASE}/api/v1/${fonte.rota}`, parametros)
-    : buscarNosMocks(fonte, parametros);
+  return usarMocks
+    ? buscarNosMocks(fonte, parametros)
+    : buscarNaApi<T>(fonte.rota, parametros);
 }
 
-// A autenticação (Bearer token, seção 2) entra aqui quando existir o login.
 async function buscarNaApi<T>(
-  url: string,
+  rota: string,
   parametros: object,
 ): Promise<ListaResposta<T>> {
   const query = new URLSearchParams();
@@ -43,23 +38,10 @@ async function buscarNaApi<T>(
     if (valor !== undefined && valor !== "") query.set(chave, String(valor));
   }
 
-  let resposta: Response;
-  try {
-    resposta = await fetch(`${url}?${query}`);
-  } catch {
-    throw new ApiError("ERP_INDISPONIVEL", "Não foi possível conectar à API.");
-  }
-
-  if (!resposta.ok) {
-    const corpo: Partial<ErroResposta> | null = await resposta
-      .json()
-      .catch(() => null);
-    throw new ApiError(
-      corpo?.erro?.codigo ?? `HTTP_${resposta.status}`,
-      corpo?.erro?.mensagem ?? "Não foi possível consultar o ERP.",
-    );
-  }
-
+  const resposta = await chamarApi(
+    `${rota}?${query}`,
+    "Não foi possível consultar o ERP.",
+  );
   return resposta.json();
 }
 

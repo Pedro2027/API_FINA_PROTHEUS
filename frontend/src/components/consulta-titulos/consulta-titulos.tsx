@@ -120,9 +120,21 @@ export function ConsultaTitulos<T extends Titulo, P extends CampoParte>({
 
   async function exportar() {
     if (consulta.estado !== "sucesso") return;
-    setAviso(
-      await exportarExcel({ tipo: tipoExportacao, filtros: consulta.filtros }),
-    );
+    setAviso(null);
+    try {
+      setAviso(
+        await exportarExcel({
+          tipo: tipoExportacao,
+          filtros: consulta.filtros,
+        }),
+      );
+    } catch (erro) {
+      setAviso(
+        erro instanceof ApiError
+          ? erro.message
+          : "Não foi possível gerar a planilha.",
+      );
+    }
   }
 
   return (
