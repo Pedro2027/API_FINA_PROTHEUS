@@ -19,7 +19,8 @@ function baixar(arquivo: Blob, nome: string) {
   link.href = url;
   link.download = nome;
   link.click();
-  URL.revokeObjectURL(url);
+  // Revogar logo após o click pode cancelar o download.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /**

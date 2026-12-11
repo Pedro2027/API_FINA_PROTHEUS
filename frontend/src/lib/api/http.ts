@@ -1,9 +1,13 @@
 import { ApiError } from "@/lib/api/erro";
 import type { ErroResposta } from "@/types/api";
 
-/** Padrão "true": só com outro valor o app chama a API. */
-export const usarMocks =
-  (process.env.NEXT_PUBLIC_USAR_MOCKS || "true") === "true";
+/**
+ * Sem NEXT_PUBLIC_USAR_MOCKS, os mocks só ligam fora de produção.
+ * Com a variável definida, só "true" liga.
+ */
+export const usarMocks = process.env.NEXT_PUBLIC_USAR_MOCKS
+  ? process.env.NEXT_PUBLIC_USAR_MOCKS === "true"
+  : process.env.NODE_ENV !== "production";
 
 /**
  * Chama o proxy do próprio Next (/api/<rota>) e converte falhas em ApiError.

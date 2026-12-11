@@ -13,12 +13,13 @@ npm run dev
 
 Telas: http://localhost:3000/contas-pagar e http://localhost:3000/contas-receber.
 
-Por padrão os dados são fictícios. Para consultar uma API, copie `.env.example`
+Em desenvolvimento os dados são fictícios por padrão; em produção o padrão é
+consultar a API. Para consultar uma API em desenvolvimento, copie `.env.example`
 para `.env.local`, ajuste as variáveis e reinicie o servidor.
 
 | Variável | Onde vale | Função |
 |---|---|---|
-| `NEXT_PUBLIC_USAR_MOCKS` | navegador | `true` (padrão) usa `src/mocks`; `false` consulta a API |
+| `NEXT_PUBLIC_USAR_MOCKS` | navegador | `true` usa `src/mocks`; `false` consulta a API. Sem valor: `true` em desenvolvimento, `false` em produção |
 | `API_URL` | só no servidor | origem da API, sem `/api/v1` |
 
 O navegador não chama a API direto: ele chama `/api/<rota>` no próprio Next,
