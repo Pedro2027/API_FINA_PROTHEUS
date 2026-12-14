@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function PaginaConsulta({
   titulo,
@@ -15,7 +16,12 @@ export function PaginaConsulta({
           Consulte os títulos por período de vencimento e exporte o resultado.
         </p>
       </header>
-      {children}
+      {/* A consulta lê o período da query string, que só existe no acesso. */}
+      <Suspense
+        fallback={<Skeleton className="h-48 motion-reduce:animate-none" />}
+      >
+        {children}
+      </Suspense>
     </main>
   );
 }

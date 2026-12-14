@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { FileDownIcon, Loader2Icon, SendIcon, SparklesIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/erro";
@@ -35,7 +36,15 @@ export function Chat() {
   const [conversaId, setConversaId] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [falha, setFalha] = useState<FalhaEnvio | null>(null);
-  const [rascunho, setRascunho] = useState("");
+
+  // A pergunta que vem do painel (?pergunta=) preenche o campo, sem enviar.
+  const pergunta = useSearchParams().get("pergunta")?.trim() ?? "";
+  const [perguntaAplicada, setPerguntaAplicada] = useState(pergunta);
+  const [rascunho, setRascunho] = useState(pergunta);
+  if (pergunta !== perguntaAplicada) {
+    setPerguntaAplicada(pergunta);
+    if (pergunta) setRascunho(pergunta);
+  }
 
   const campo = useRef<HTMLTextAreaElement>(null);
   const fim = useRef<HTMLDivElement>(null);
@@ -60,6 +69,8 @@ export function Chat() {
         { id: proximoId.current++, papel: "usuario", texto: limpo },
       ]);
       setRascunho("");
+      // Sem isso, recarregar a página traria de volta a pergunta já enviada.
+      if (pergunta) window.history.replaceState(null, "", "/chat");
     }
     setEnviando(true);
 

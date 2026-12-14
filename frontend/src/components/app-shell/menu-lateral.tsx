@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   ArrowDownCircleIcon,
   ArrowUpCircleIcon,
+  LayoutGridIcon,
   MessageSquareIcon,
 } from "lucide-react";
 import {
@@ -19,6 +20,7 @@ import {
 } from "@/components/ui/sidebar";
 
 const ITENS = [
+  { href: "/", rotulo: "Painel", Icone: LayoutGridIcon },
   { href: "/contas-pagar", rotulo: "Contas a pagar", Icone: ArrowUpCircleIcon },
   {
     href: "/contas-receber",

@@ -1,10 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import { DownloadIcon, SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/erro";
 import { exportarExcel, type TipoRelatorio } from "@/lib/api/relatorios";
+import { periodoDaUrl } from "@/lib/periodo";
+import type { FiltrosResumo } from "@/types/resumo";
 import type {
   CampoParte,
   FiltrosTitulos,
@@ -40,17 +43,37 @@ function mensagemDe(erro: unknown): string {
     : "Não foi possível concluir a consulta.";
 }
 
-export function ConsultaTitulos<T extends Titulo, P extends CampoParte>({
+/** Com um período na URL (links do painel), a tela já abre consultada. */
+export function ConsultaTitulos<T extends Titulo, P extends CampoParte>(
+  props: Props<T, P>,
+) {
+  const params = useSearchParams();
+  return (
+    <Consultar
+      key={params.toString()}
+      {...props}
+      periodoInicial={periodoDaUrl(params)}
+    />
+  );
+}
+
+function Consultar<T extends Titulo, P extends CampoParte>({
+  periodoInicial,
   campoParte,
   rotuloParte,
   tipoExportacao,
   buscarTitulos,
   obterParte,
-}: Props<T, P>) {
-  const [campos, setCampos] = useState<CamposFiltro>(FILTROS_VAZIOS);
+}: Props<T, P> & { periodoInicial: FiltrosResumo | null }) {
+  const [campos, setCampos] = useState<CamposFiltro>({
+    ...FILTROS_VAZIOS,
+    de: periodoInicial?.vencimento_de ?? "",
+    ate: periodoInicial?.vencimento_ate ?? "",
+    filial: periodoInicial?.filial ?? "",
+  });
   const [erroFiltro, setErroFiltro] = useState<string | null>(null);
   const [consulta, setConsulta] = useState<Consulta<T, P>>({
-    estado: "inicial",
+    estado: periodoInicial ? "carregando" : "inicial",
   });
   const [aviso, setAviso] = useState<string | null>(null);
 
@@ -62,6 +85,10 @@ export function ConsultaTitulos<T extends Titulo, P extends CampoParte>({
   async function buscar(filtros: FiltrosTitulos<P>) {
     setAviso(null);
     setConsulta({ estado: "carregando" });
+    await executar(filtros);
+  }
+
+  async function executar(filtros: FiltrosTitulos<P>) {
     try {
       const resposta = await buscarTitulos({
         ...filtros,
@@ -79,6 +106,15 @@ export function ConsultaTitulos<T extends Titulo, P extends CampoParte>({
       setConsulta({ estado: "erro", mensagem: mensagemDe(erro) });
     }
   }
+
+  const consultouInicial = useRef(false);
+  useEffect(() => {
+    if (!periodoInicial || consultouInicial.current) return;
+    consultouInicial.current = true;
+    void executar(periodoInicial as FiltrosTitulos<P>);
+    // Só na abertura: depois disso, quem consulta é o formulário.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /** Troca de página: se falhar, a tabela atual continua na tela. */
   async function irParaPagina(page: number) {

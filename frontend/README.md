@@ -11,7 +11,8 @@ npm install
 npm run dev
 ```
 
-Telas: http://localhost:3000/contas-pagar e http://localhost:3000/contas-receber.
+Telas: http://localhost:3000 (painel), http://localhost:3000/contas-pagar,
+http://localhost:3000/contas-receber e http://localhost:3000/chat.
 
 Em desenvolvimento os dados são fictícios por padrão; em produção o padrão é
 consultar a API. Para consultar uma API em desenvolvimento, copie `.env.example`
@@ -43,6 +44,7 @@ build de novo.
 | `src/app` | rotas (App Router); o grupo `(painel)` aplica a casca com menu |
 | `src/components/app-shell` | menu lateral |
 | `src/components/ui` | componentes do shadcn/ui |
+| `src/components/painel` | resumo financeiro e inadimplência da tela inicial |
 | `src/components/consulta-titulos` | consulta, filtros e tabela das duas telas |
 | `src/lib` | utilitários |
 | `src/lib/api` | acesso aos dados (mocks ou API) |
