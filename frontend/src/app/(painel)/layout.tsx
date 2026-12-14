@@ -1,9 +1,4 @@
 import { MenuLateral } from "@/components/app-shell/menu-lateral";
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
 
 export default function PainelLayout({
   children,
@@ -11,15 +6,10 @@ export default function PainelLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SidebarProvider>
+    // --moldura: altura ocupada pela casca, para telas que usam a altura toda.
+    <div className="fundo flex min-h-svh flex-col gap-4 p-3 [--moldura:7.5rem] md:flex-row md:p-4 md:[--moldura:2rem]">
       <MenuLateral />
-      <SidebarInset className="min-w-0">
-        <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-3 border-b bg-background px-4">
-          <SidebarTrigger />
-          <span className="font-semibold">ERP Copilot</span>
-        </header>
-        {children}
-      </SidebarInset>
-    </SidebarProvider>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
   );
 }

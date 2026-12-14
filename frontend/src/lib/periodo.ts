@@ -1,4 +1,5 @@
 import { hojeISO } from "@/lib/status";
+import type { StatusTitulo } from "@/types/api";
 import type { FiltrosResumo } from "@/types/resumo";
 
 function dataValida(iso: string | null): iso is string {
@@ -47,4 +48,61 @@ export function queryDosFiltros(filtros: Partial<FiltrosResumo>): string {
     if (valor) query.set(chave, valor);
   }
   return query.toString();
+}
+
+/** Soma dias a uma data AAAA-MM-DD, em UTC para o fuso não mudar o dia. */
+export function somarDias(iso: string, dias: number): string {
+  const data = new Date(`${iso}T00:00:00Z`);
+  data.setUTCDate(data.getUTCDate() + dias);
+  return data.toISOString().slice(0, 10);
+}
+
+/** Dias de `de` até `ate` (negativo se `ate` veio antes). */
+export function diasEntre(de: string, ate: string): number {
+  return Math.round((Date.parse(ate) - Date.parse(de)) / 86_400_000);
+}
+
+export type PeriodoPronto = "mes" | "30dias" | "ano";
+
+export const PERIODOS: { id: PeriodoPronto; rotulo: string }[] = [
+  { id: "mes", rotulo: "Este mês" },
+  { id: "30dias", rotulo: "Próximos 30 dias" },
+  { id: "ano", rotulo: "Este ano" },
+];
+
+export function datasDoPeriodo(
+  id: PeriodoPronto,
+  hoje = hojeISO(),
+): FiltrosResumo {
+  if (id === "mes") return mesAtual(hoje);
+  if (id === "30dias") {
+    return { vencimento_de: hoje, vencimento_ate: somarDias(hoje, 29) };
+  }
+  const ano = hoje.slice(0, 4);
+  return { vencimento_de: `${ano}-01-01`, vencimento_ate: `${ano}-12-31` };
+}
+
+/** Qual botão corresponde às datas. Datas de um link próprio não têm botão. */
+export function periodoPronto(
+  { vencimento_de, vencimento_ate }: FiltrosResumo,
+  hoje = hojeISO(),
+): PeriodoPronto | null {
+  return (
+    PERIODOS.find(({ id }) => {
+      const datas = datasDoPeriodo(id, hoje);
+      return (
+        datas.vencimento_de === vencimento_de &&
+        datas.vencimento_ate === vencimento_ate
+      );
+    })?.id ?? null
+  );
+}
+
+export function statusDaUrl(
+  params: Pick<URLSearchParams, "get">,
+): StatusTitulo | null {
+  const status = params.get("status");
+  return status === "aberto" || status === "vencido" || status === "pago"
+    ? status
+    : null;
 }

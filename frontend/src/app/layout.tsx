@@ -1,10 +1,13 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
+// Aspekta, licença OFL: src/fonts/aspekta/LICENSE.txt
+const aspekta = localFont({
+  src: "../fonts/aspekta/AspektaVF.woff2",
   variable: "--font-sans",
-  subsets: ["latin"],
+  weight: "50 1000",
 });
 
 const geistMono = Geist_Mono({
@@ -17,11 +20,18 @@ export const metadata: Metadata = {
   description: "Consultas financeiras do TOTVS Protheus",
 };
 
+export const viewport: Viewport = {
+  colorScheme: "dark",
+  themeColor: "#0e0f11",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    // Paleta violeta: troque para data-paleta="violeta" (app/globals.css).
     <html
       lang="pt-BR"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-paleta="lima"
+      className={`dark ${aspekta.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

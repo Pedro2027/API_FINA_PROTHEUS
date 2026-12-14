@@ -6,13 +6,14 @@ import { DownloadIcon, SearchIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api/erro";
 import { exportarExcel, type TipoRelatorio } from "@/lib/api/relatorios";
-import { periodoDaUrl } from "@/lib/periodo";
+import { periodoDaUrl, statusDaUrl } from "@/lib/periodo";
 import type { FiltrosResumo } from "@/types/resumo";
 import type {
   CampoParte,
   FiltrosTitulos,
   ListaResposta,
   ParametrosTitulos,
+  StatusTitulo,
   Titulo,
 } from "@/types/api";
 import { FiltrosForm, FILTROS_VAZIOS, type CamposFiltro } from "./filtros-form";
@@ -53,23 +54,29 @@ export function ConsultaTitulos<T extends Titulo, P extends CampoParte>(
       key={params.toString()}
       {...props}
       periodoInicial={periodoDaUrl(params)}
+      statusInicial={statusDaUrl(params)}
     />
   );
 }
 
 function Consultar<T extends Titulo, P extends CampoParte>({
   periodoInicial,
+  statusInicial,
   campoParte,
   rotuloParte,
   tipoExportacao,
   buscarTitulos,
   obterParte,
-}: Props<T, P> & { periodoInicial: FiltrosResumo | null }) {
+}: Props<T, P> & {
+  periodoInicial: FiltrosResumo | null;
+  statusInicial: StatusTitulo | null;
+}) {
   const [campos, setCampos] = useState<CamposFiltro>({
     ...FILTROS_VAZIOS,
     de: periodoInicial?.vencimento_de ?? "",
     ate: periodoInicial?.vencimento_ate ?? "",
     filial: periodoInicial?.filial ?? "",
+    status: statusInicial ?? "todos",
   });
   const [erroFiltro, setErroFiltro] = useState<string | null>(null);
   const [consulta, setConsulta] = useState<Consulta<T, P>>({
@@ -111,7 +118,10 @@ function Consultar<T extends Titulo, P extends CampoParte>({
   useEffect(() => {
     if (!periodoInicial || consultouInicial.current) return;
     consultouInicial.current = true;
-    void executar(periodoInicial as FiltrosTitulos<P>);
+    void executar({
+      ...periodoInicial,
+      status: statusInicial ?? undefined,
+    } as FiltrosTitulos<P>);
     // Só na abertura: depois disso, quem consulta é o formulário.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

@@ -4,19 +4,28 @@ import { ApiError } from "@/lib/api/erro";
 export type EstadoConsulta<T> =
   | { estado: "carregando" }
   | { estado: "erro"; codigo: string }
-  | { estado: "sucesso"; dados: T };
+  | {
+      estado: "sucesso";
+      dados: T;
+      /** Momento em que a resposta chegou. */
+      quando: number;
+      /** Há uma busca nova em andamento; `dados` ainda são os anteriores. */
+      atualizando: boolean;
+    };
 
 /**
- * Busca de novo quando os parâmetros mudam. Uma resposta atrasada, de
- * parâmetros antigos, é descartada. `buscar` precisa ser estável.
+ * Busca de novo quando os parâmetros ou a `versao` mudam. Uma resposta
+ * atrasada, de um pedido antigo, é descartada. Enquanto a nova não chega, os
+ * dados anteriores continuam na tela. `buscar` precisa ser estável.
  */
 export function useConsulta<P extends object, T>(
   buscar: (parametros: P) => Promise<T>,
   parametros: P,
+  versao = 0,
 ): [EstadoConsulta<T>, tentarDeNovo: () => void] {
   const [tentativa, setTentativa] = useState(0);
   const json = JSON.stringify(parametros);
-  const chave = `${tentativa}:${json}`;
+  const chave = `${versao}:${tentativa}:${json}`;
   const [resultado, setResultado] = useState<{
     chave: string;
     consulta: EstadoConsulta<T>;
@@ -28,7 +37,13 @@ export function useConsulta<P extends object, T>(
       if (ativo) setResultado({ chave, consulta });
     };
     buscar(JSON.parse(json) as P).then(
-      (dados) => concluir({ estado: "sucesso", dados }),
+      (dados) =>
+        concluir({
+          estado: "sucesso",
+          dados,
+          quando: Date.now(),
+          atualizando: false,
+        }),
       (erro: unknown) =>
         concluir({
           estado: "erro",
@@ -40,8 +55,12 @@ export function useConsulta<P extends object, T>(
     };
   }, [buscar, chave, json]);
 
-  return [
-    resultado?.chave === chave ? resultado.consulta : { estado: "carregando" },
-    () => setTentativa((atual) => atual + 1),
-  ];
+  let consulta: EstadoConsulta<T> = { estado: "carregando" };
+  if (resultado?.chave === chave) {
+    consulta = resultado.consulta;
+  } else if (resultado?.consulta.estado === "sucesso") {
+    consulta = { ...resultado.consulta, atualizando: true };
+  }
+
+  return [consulta, () => setTentativa((atual) => atual + 1)];
 }

@@ -1,37 +1,25 @@
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { BOTAO } from "./estilos";
+import { cn } from "@/lib/utils";
+import { Bloco } from "./bloco";
+import { PILULA_ESCURA } from "./estilos";
 
-const PULSO = "motion-reduce:animate-none";
-
-export function CarregandoFiltros() {
+/** Lugar reservado enquanto os dados não chegam. */
+export function Carregando({
+  texto,
+  className,
+}: {
+  texto: string;
+  className?: string;
+}) {
   return (
-    <Skeleton
-      className={`h-30 w-full sm:h-[3.375rem] sm:w-[34rem] ${PULSO}`}
-    />
-  );
-}
-
-export function CarregandoResumo() {
-  return (
-    <div role="status" className="flex flex-col gap-3">
-      <span className="sr-only">Carregando o resumo do período...</span>
-      <Skeleton className={`h-5 w-40 ${PULSO}`} />
-      <Skeleton className={`h-48 ${PULSO}`} />
-    </div>
-  );
-}
-
-export function CarregandoInadimplencia() {
-  return (
-    <div
+    <Bloco
+      as="div"
       role="status"
-      className="grid gap-10 border-t pt-6 lg:grid-cols-[24rem_1fr]"
+      className={cn("flex min-h-52 flex-col gap-4 p-7", className)}
     >
-      <span className="sr-only">Carregando os atrasos...</span>
-      <Skeleton className={`h-64 ${PULSO}`} />
-      <Skeleton className={`h-64 ${PULSO}`} />
-    </div>
+      <span className="sr-only">{texto}</span>
+      <span className="h-5 w-40 rounded-full bg-accent motion-safe:animate-pulse" />
+      <span className="min-h-20 flex-1 rounded-3xl bg-accent/60 motion-safe:animate-pulse" />
+    </Bloco>
   );
 }
 
@@ -43,7 +31,7 @@ const ERROS: Record<string, { titulo: string; orientacao: string }> = {
   },
   PARAMETRO_INVALIDO: {
     titulo: "Período ou filial não aceitos",
-    orientacao: "Confira as datas e o código da filial e aplique de novo.",
+    orientacao: "Escolha outro período ou confira o código da filial.",
   },
   SEM_PERMISSAO: {
     titulo: "Você não tem acesso a estes dados",
@@ -64,40 +52,26 @@ const ERRO_PADRAO = {
 export function ErroPainel({
   codigo,
   onTentar,
+  className,
 }: {
   codigo: string;
   onTentar: () => void;
+  className?: string;
 }) {
   const { titulo, orientacao } = ERROS[codigo] ?? ERRO_PADRAO;
   return (
-    <div
+    <Bloco
+      as="div"
       role="alert"
-      className="flex flex-col items-start gap-3 rounded-xl border px-4 py-6"
+      className={cn("flex flex-col items-start gap-3 p-7", className)}
     >
       <div>
-        <p className="font-medium">{titulo}</p>
-        <p className="text-sm text-muted-foreground">{orientacao}</p>
+        <p className="text-lg font-bold">{titulo}</p>
+        <p className="text-muted-foreground">{orientacao}</p>
       </div>
-      <Button variant="outline" className={BOTAO} onClick={onTentar}>
+      <button type="button" className={PILULA_ESCURA} onClick={onTentar}>
         Tentar de novo
-      </Button>
-    </div>
-  );
-}
-
-export function Vazio({
-  titulo,
-  children,
-}: {
-  titulo: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <div role="status" className="rounded-xl border border-dashed px-4 py-10 text-center">
-      <p className="font-medium">{titulo}</p>
-      {children && (
-        <p className="text-sm text-muted-foreground">{children}</p>
-      )}
-    </div>
+      </button>
+    </Bloco>
   );
 }

@@ -117,7 +117,7 @@ export function Chat() {
   const vazio = mensagens.length === 0 && !enviando && !falha;
 
   return (
-    <div className="mx-auto flex h-[calc(100svh-3.5rem)] w-full max-w-3xl flex-col px-4 py-4">
+    <div className="mx-auto flex h-[calc(100svh-var(--moldura))] w-full max-w-3xl flex-col px-4 py-4">
       <div className="mb-3">
         <h1 className="text-xl font-semibold">Chat com IA</h1>
         {modoDemonstracao && (

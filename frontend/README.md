@@ -44,11 +44,16 @@ build de novo.
 | `src/app` | rotas (App Router); o grupo `(painel)` aplica a casca com menu |
 | `src/components/app-shell` | menu lateral |
 | `src/components/ui` | componentes do shadcn/ui |
-| `src/components/painel` | resumo financeiro e inadimplência da tela inicial |
+| `src/components/painel` | blocos da tela inicial |
+| `src/fonts` | fonte Aspekta (licença OFL na mesma pasta) |
 | `src/components/consulta-titulos` | consulta, filtros e tabela das duas telas |
 | `src/lib` | utilitários |
 | `src/lib/api` | acesso aos dados (mocks ou API) |
 | `src/mocks` | dados fictícios no formato do contrato |
 | `src/types` | tipos das respostas da API |
+
+O tema é escuro. As cores com função (`--acc`, `--rec`, `--pag`) ficam em
+`src/app/globals.css`; para a paleta violeta, troque `data-paleta="lima"` por
+`data-paleta="violeta"` em `src/app/layout.tsx`.
 
 O formato dos dados segue [docs/CONTRATO_API.md](../docs/CONTRATO_API.md).

@@ -18,13 +18,10 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-pagar: var(--pagar);
-  --color-receber: var(--receber);
+  --color-acc: var(--acc);
+  --color-pagar: var(--pag);
+  --color-receber: var(--rec);
+  --color-afundado: var(--afundado);
   --color-vencido: var(--vencido);
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -52,76 +49,51 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  /* Marcas dos gráficos. Texto nunca usa estas cores. */
-  --pagar: #257de0;
-  --receber: #00b894;
-  --vencido: #ec4647;
+  /* Cores com função. Trocar de paleta é trocar estas três. */
+  --acc: #d7f25c; /* destaque */
+  --rec: #7aab22; /* entra */
+  --pag: #7b93ff; /* sai */
+  /* Vencido nunca aparece só pela cor: sempre acompanha o texto. */
+  --vencido: #ff5c5c;
+
+  --acc-hi: color-mix(in srgb, var(--acc) 85%, white);
+  --acc-lo: color-mix(in srgb, var(--acc) 92%, black);
+  --afundado: #17191c;
+
+  --background: #0e0f11;
+  --foreground: #f2f3f5;
+  --card: #1c1e22;
+  --card-foreground: #f2f3f5;
+  --popover: #24272c;
+  --popover-foreground: #f2f3f5;
+  --primary: var(--acc);
+  --primary-foreground: #111214;
+  --secondary: #24272c;
+  --secondary-foreground: #f2f3f5;
+  --muted: #24272c;
+  --muted-foreground: #a3a8b3;
+  --accent: #2a2d33;
+  --accent-foreground: #f2f3f5;
+  --destructive: #ff8080;
+  --border: rgb(255 255 255 / 8%);
+  --input: rgb(255 255 255 / 14%);
+  --ring: var(--acc);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #1c1e22;
+  --sidebar-foreground: #f2f3f5;
+  --sidebar-primary: #f2f3f5;
+  --sidebar-primary-foreground: #111214;
+  --sidebar-accent: #2a2d33;
+  --sidebar-accent-foreground: #f2f3f5;
+  --sidebar-border: rgb(255 255 255 / 8%);
+  --sidebar-ring: var(--acc);
+  color-scheme: dark;
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+:root[data-paleta="violeta"] {
+  --acc: #b69cff;
+  --rec: #1fa88f;
+  --pag: #9b7bf0;
 }
 
 @layer base {
@@ -133,5 +105,185 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+@layer components {
+  /* Luz ambiente e granulado por trás e por cima de todo o app. */
+  .fundo {
+    position: relative;
+    isolation: isolate;
+    background:
+      radial-gradient(
+        900px 520px at 12% -8%,
+        color-mix(in srgb, var(--acc) 9%, transparent),
+        transparent 62%
+      ),
+      radial-gradient(
+        900px 700px at 105% 110%,
+        color-mix(in srgb, var(--pag) 10%, transparent),
+        transparent 60%
+      ),
+      var(--background);
+  }
+  .fundo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    pointer-events: none;
+    background: url("/ruido.png") repeat;
+    background-size: 200px 200px;
+    mix-blend-mode: overlay;
+    opacity: 0.5;
+  }
+
+  /*
+   * Bloco com luz que segue o mouse. --mx e --my são atualizadas pelo próprio
+   * bloco (components/painel/bloco.tsx); fora dele, a luz fica longe da vista.
+   */
+  .bloco {
+    --mx: -600px;
+    --my: -600px;
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    border: 1px solid rgb(255 255 255 / 7%);
+    border-radius: 32px;
+    background: linear-gradient(180deg, #212329, #1a1c20);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 6%),
+      0 30px 60px -30px rgb(0 0 0 / 80%);
+  }
+  .bloco::before,
+  .bloco::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .bloco::before {
+    background: radial-gradient(
+      380px circle at var(--mx) var(--my),
+      rgb(255 255 255 / 7%),
+      transparent 65%
+    );
+  }
+  /* A borda acesa: o gradiente aparece só no 1px que a máscara deixa. */
+  .bloco::after {
+    padding: 1px;
+    background:
+      radial-gradient(
+        220px circle at var(--mx) var(--my),
+        color-mix(in srgb, var(--acc) 90%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        420px circle at calc(var(--mx) + 120px) calc(var(--my) + 60px),
+        color-mix(in srgb, var(--pag) 70%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(180deg, rgb(255 255 255 / 10%), transparent 40%);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  /* Botão de destaque, com um reflexo que atravessa no hover. */
+  .reflexo {
+    position: relative;
+    overflow: hidden;
+    color: var(--primary-foreground);
+    background: linear-gradient(180deg, var(--acc-hi), var(--acc-lo));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 70%),
+      0 0 0 1px rgb(0 0 0 / 20%),
+      0 10px 30px -8px color-mix(in srgb, var(--acc) 55%, transparent);
+  }
+  .reflexo::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -60%;
+    width: 45%;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent,
+      rgb(255 255 255 / 70%),
+      transparent
+    );
+    transform: skewX(-20deg);
+  }
+  @media (hover: hover) {
+    .reflexo:not(:disabled):hover::after {
+      left: 120%;
+      transition: left 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+  }
+
+  /* Parte vencida das barras. */
+  .listrado {
+    background: repeating-linear-gradient(
+      45deg,
+      var(--vencido) 0 3px,
+      #1b1d21 3px 7px
+    );
+    box-shadow: inset 0 0 0 1px var(--vencido);
+  }
+
+  .ponto-vivo {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 999px;
+    background: var(--acc);
+    animation: pulso 2s ease-out infinite;
+  }
+
+  .sobe {
+    transform-origin: center bottom;
+    animation: sobe 0.8s cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  .cresce {
+    transform-origin: left center;
+    animation: cresce 0.8s cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ponto-vivo,
+    .sobe,
+    .cresce {
+      animation: none;
+    }
+    .reflexo::after {
+      display: none;
+    }
+  }
+}
+
+@keyframes pulso {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 55%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@keyframes sobe {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes cresce {
+  from {
+    transform: scaleX(0);
   }
 }
